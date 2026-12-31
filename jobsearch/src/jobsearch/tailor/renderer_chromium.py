@@ -254,6 +254,13 @@ def render_html_to_pdf(
     ]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+        if (
+            proc.returncode != 0
+            and "--no-sandbox" not in cmd
+            and "no usable sandbox" in (proc.stderr or "").lower()
+        ):
+            retry_cmd = [cmd[0], "--no-sandbox", *cmd[1:]]
+            proc = subprocess.run(retry_cmd, capture_output=True, text=True, timeout=90)
     except Exception as exc:
         return (False, f"chromium_cli_failed: {exc}")
     if proc.returncode == 0 and pdf_file.exists() and pdf_file.stat().st_size > 0:

@@ -1291,7 +1291,10 @@ def test_qa_detects_html_cliches_em_dashes_placeholders(tmp_path: Path) -> None:
 # ---------------------------------------------------------------------------
 # 7. End-to-end pipeline into temp SQLite DB
 # ---------------------------------------------------------------------------
-def test_pipeline_render_and_qa_end_to_end_idempotent(tmp_path: Path) -> None:
+def test_pipeline_render_and_qa_end_to_end_idempotent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(renderer_chromium, "find_chromium_executable", lambda _cfg: None)
     profile = make_profile()
     cfg = make_runtime_config(tmp_path, profile)
     store = JobStore(cfg.db_path)
