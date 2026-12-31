@@ -64,6 +64,15 @@ documents/applications/**
 # Personal job search tracking
 job_search_tracker.csv
 
+# Autonomous jobsearch runtime state, personal profile, venv & secrets
+jobsearch/.venv/
+jobsearch/data/
+jobsearch/config/profile.yaml
+jobsearch/.env
+hermes/.env
+*.db-wal
+*.db-shm
+
 # Upskill reports (personal output)
 upskill/*.md
 

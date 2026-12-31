@@ -1,0 +1,145 @@
+# Candidate Profile & Evidence Ledger — Copy to profile.yaml and fill in your real details.
+# Every tailored CV bullet and cover-letter claim MUST cite an evidence ID from this file.
+# The pipeline refuses to run live submissions while [YOUR_*] placeholders remain.
+
+name: "[YOUR_FULL_NAME]"
+email: "example@example.com"
+phone: "+61 400 000 000"
+city: "Sydney"
+state: "NSW"
+country: "Australia"
+timezone: "Australia/Sydney"
+linkedin_url: "https://linkedin.com/in/your-handle"
+github_url: "https://github.com/your-handle"
+portfolio_url: ""
+headline: "Bachelor of Commerce (Economics & Data Analytics) Student | SQL, Python, Excel, BI"
+work_rights: "au_citizen_pr"   # au_citizen_pr | student_visa | temp_visa | other
+degree_stage: "undergrad"      # undergrad | penultimate | final_year | graduate
+max_cv_pages: 1                # 1 page recommended for students/early-career; 2 for substantial experience
+page_format: "A4"              # A4 (Australia/EU) | Letter (US/Canada)
+
+summary_variants:
+  gateway_data_commercial: >-
+    Bachelor of Commerce student majoring in Economics and Data Analytics with hands-on
+    experience building SQL, Python, Excel, and BI reporting workflows for commercial and
+    operational decision-making.
+  remote_data_ops_bi: >-
+    Commerce (Economics & Data Analytics) undergraduate skilled in structured data operations,
+    cleaning and reconciling operational datasets, CRM/spreadsheet automation, and clear
+    executive reporting in remote environments.
+  remote_data_entry: >-
+    Detail-oriented Commerce (Economics & Data Analytics) student with high-accuracy data
+    processing, spreadsheet validation, and automated QA skills in Excel, SQL, and Python.
+
+education:
+  - id: edu_bcom
+    degree: "Bachelor of Commerce (Majors: Economics & Data Analytics)"
+    institution: "[YOUR_UNIVERSITY]"
+    location: "Sydney, NSW"
+    start_date: "2024"
+    expected_graduation: "2027"
+    wam_or_gpa: ""
+    relevant_coursework:
+      - "Econometrics & Causal Inference"
+      - "Applied Data Analytics & Visualisation"
+      - "Microeconomics & Industrial Organisation"
+      - "Business Statistics & Regression Modelling"
+      - "Database Management (SQL)"
+    honors: []
+
+experience:
+  - id: exp_01
+    company: "[YOUR_EMPLOYER_OR_SOCIETY]"
+    role: "[YOUR_ROLE_TITLE]"
+    location: "Sydney, NSW"
+    start_date: "2025-02"
+    end_date: "Present"
+    context: "Replace with your real part-time job, university society, tutoring, or volunteer role."
+    bullets:
+      - id: exp_01_b1
+        category: experience
+        text: "Cleaned and reconciled weekly operational spreadsheets across 1,200+ records in Excel, cutting reporting turnaround time by 35%."
+        tags: ["excel", "data quality", "reporting", "operations", "data ops"]
+        metrics: ["1,200+ records", "35%"]
+        source: "candidate_cv"
+      - id: exp_01_b2
+        category: experience
+        text: "Built repeatable summary dashboards tracking customer demand, pricing variance, and weekly revenue trends for team leads."
+        tags: ["dashboard", "pricing", "commercial", "reporting", "bi"]
+        metrics: ["weekly revenue trends"]
+        source: "candidate_cv"
+
+projects:
+  - id: proj_01
+    name: "Australian Retail Demand & Pricing Elasticity Analysis"
+    url: "https://github.com/your-handle/retail-pricing-analytics"
+    tech: ["Python", "SQL", "Power BI", "pandas"]
+    tags: ["economics", "pricing", "sql", "python", "power bi", "forecasting", "commercial"]
+    summary: "End-to-end econometric and BI analysis of category price elasticity and promotional lift."
+    bullets:
+      - id: proj_01_b1
+        category: project
+        text: "Queried and joined 250k transaction rows in SQL and Python (pandas/statsmodels) to estimate category-level price elasticity."
+        tags: ["sql", "python", "econometrics", "pricing", "data analysis"]
+        metrics: ["250k transaction rows"]
+        source: "github_repo"
+      - id: proj_01_b2
+        category: project
+        text: "Published an interactive Power BI dashboard surfacing margin-at-risk SKUs and weekly demand variance."
+        tags: ["power bi", "dashboard", "demand planning", "commercial", "bi"]
+        metrics: []
+        source: "github_repo"
+  - id: proj_02
+    name: "Automated CRM & Master-Data Hygiene Pipeline"
+    url: "https://github.com/your-handle/crm-data-hygiene"
+    tech: ["Python", "SQLite", "Excel"]
+    tags: ["data ops", "data quality", "crm", "revops", "automation", "data entry"]
+    summary: "Deterministic deduplication, schema validation, and exception reporting pipeline for messy operational CSVs."
+    bullets:
+      - id: proj_02_b1
+        category: project
+        text: "Automated duplicate detection, address normalisation, and missing-field alerts across 15k synthetic CRM account records."
+        tags: ["data quality", "crm", "revops", "data ops", "python"]
+        metrics: ["15k records"]
+        source: "github_repo"
+
+skills:
+  Data & Analytics:
+    - "SQL (PostgreSQL, SQLite)"
+    - "Python (pandas, NumPy, statsmodels)"
+    - "Excel (XLOOKUP, PivotTables, Power Query, financial modelling)"
+    - "Power BI"
+    - "R / Econometrics"
+  Business & Operations:
+    - "Data Cleaning & QA"
+    - "KPI Reporting & Dashboards"
+    - "Pricing & Demand Analysis"
+    - "CRM Data Hygiene"
+    - "Economic & Market Research"
+
+certifications: []
+awards: []
+languages:
+  - "English"
+
+answer_bank:
+  work_authorization_au: "Australian Citizen / Permanent Resident (unrestricted work rights)"
+  requires_sponsorship: false
+  availability_hours_per_week: "16-24 hours/week during semester; full-time during university breaks"
+  notice_period: "1-2 weeks"
+  expected_hourly_aud: 32
+  expected_salary_aud_fte: 68000
+  expected_hourly_usd_remote: 25
+  willing_to_relocate: false
+  commute_cities:
+    - "Sydney"
+    - "Remote"
+  custom_answers: {}
+
+deal_breakers:
+  - "unpaid internship"
+  - "commission only"
+  - "door to door"
+  - "fee to apply"
+
+excluded_companies: []

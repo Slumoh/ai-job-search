@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ profile.name }} - CV</title>
+  <style>
+    @page { size: {{ page_format }}; margin: 12mm 14mm; }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: Inter, Liberation Sans, DejaVu Sans, Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.32;
+    }
+    body {
+      width: 100%;
+    }
+    header {
+      margin: 0 0 4px 0;
+    }
+    h1 {
+      margin: 0;
+      padding: 0;
+      font-size: 20pt;
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .contact {
+      margin: 3px 0 0 0;
+      font-size: 8.8pt;
+      line-height: 1.35;
+      color: #222222;
+    }
+    section {
+      margin: 0;
+    }
+    h2 {
+      margin: 9px 0 4px 0;
+      padding: 0 0 2px 0;
+      font-size: 10pt;
+      line-height: 1.2;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 0.8pt solid #1a1a1a;
+    }
+    p {
+      margin: 0 0 3px 0;
+    }
+    .summary {
+      margin: 0;
+    }
+    .skill-line {
+      margin: 0 0 2px 0;
+    }
+    .entry {
+      margin: 0 0 5px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .entry-head {
+      margin: 2px 0 0 0;
+      font-size: 9.8pt;
+    }
+    .entry-meta {
+      margin: 0 0 2px 0;
+      font-size: 8.8pt;
+      color: #333333;
+    }
+    .entry-note {
+      margin: 0 0 2px 0;
+      font-size: 9.2pt;
+    }
+    ul {
+      margin: 2px 0 4px 0;
+      padding: 0 0 0 15px;
+      list-style-type: disc;
+    }
+    li {
+      margin: 0 0 1.5px 0;
+      padding: 0;
+    }
+    .inline-list {
+      margin: 0 0 2px 0;
+    }
+    .small {
+      font-size: 9pt;
+    }
+    p, li {
+      orphans: 2;
+      widows: 2;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{ profile.name }}</h1>
+    <p class="contact">
+      {% if profile.email %}{{ profile.email }}{% endif %}{% if profile.email and profile.phone %} | {% endif %}{% if profile.phone %}{{ profile.phone }}{% endif %}{% if city_state %} | {{ city_state }}{% endif %}{% if profile.country %} | {{ profile.country }}{% endif %}{% if linkedin_display %} | {{ linkedin_display }}{% endif %}{% if github_display %} | {{ github_display }}{% endif %}{% if portfolio_display %} | {{ portfolio_display }}{% endif %}
+    </p>
+  </header>
+
+  <section id="summary">
+    <h2>Summary</h2>
+    <p class="summary">{{ plan.summary_text }}</p>
+  </section>
+
+  {% if skills %}
+  <section id="skills">
+    <h2>Skills</h2>
+    {% for skill in skills %}
+    <p class="skill-line"><strong>{{ skill.category }}:</strong> {{ skill["items"] | join(", ") }}</p>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if experiences %}
+  <section id="experience">
+    <h2>Experience</h2>
+    {% for exp in experiences %}
+    <div class="entry">
+      <p class="entry-head"><strong>{{ exp.role }}</strong>{% if exp.company %}, {{ exp.company }}{% endif %}</p>
+      <p class="entry-meta">{{ exp.start_date }}{% if exp.end_date %} - {{ exp.end_date }}{% endif %}{% if exp.location %} | {{ exp.location }}{% endif %}</p>
+      <ul>
+        {% for bullet in exp.bullets %}
+        <li>{{ bullet }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if projects %}
+  <section id="projects">
+    <h2>Projects</h2>
+    {% for project in projects %}
+    <div class="entry">
+      <p class="entry-head"><strong>{{ project.name }}</strong>{% if project.tech %} | {{ project.tech }}{% endif %}</p>
+      {% if project.url %}
+      <p class="entry-meta">{{ project.url }}</p>
+      {% endif %}
+      <ul>
+        {% for bullet in project.bullets %}
+        <li>{{ bullet }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if education %}
+  <section id="education">
+    <h2>Education</h2>
+    {% for edu in education %}
+    <div class="entry">
+      <p class="entry-head"><strong>{{ edu.degree }}</strong>{% if edu.institution %}, {{ edu.institution }}{% endif %}</p>
+      <p class="entry-meta">{{ edu.dates }}{% if edu.location %} | {{ edu.location }}{% endif %}{% if edu.wam_or_gpa %} | {{ edu.wam_or_gpa }}{% endif %}</p>
+      {% if edu.coursework %}
+      <p class="entry-note"><strong>Relevant coursework:</strong> {{ edu.coursework | join(", ") }}</p>
+      {% endif %}
+      {% if edu.honors %}
+      <p class="entry-note"><strong>Honors:</strong> {{ edu.honors | join(", ") }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if certifications or awards %}
+  <section id="certifications">
+    <h2>Certifications &amp; Awards</h2>
+    {% if certifications %}
+    <ul>
+      {% for cert in certifications %}
+      <li>{{ cert }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if awards %}
+    <ul>
+      {% for award in awards %}
+      <li>{{ award }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if languages %}
+  <section id="languages">
+    <h2>Languages</h2>
+    <p class="small">{{ languages | join(", ") }}</p>
+  </section>
+  {% endif %}
+</body>
+</html>

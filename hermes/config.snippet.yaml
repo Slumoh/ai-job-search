@@ -1,0 +1,82 @@
+# Hermes Agent /opt/data/config.yaml fragment for the jobsearch deployment.
+# Merge these keys into the existing /opt/data/config.yaml (do not overwrite
+# unrelated settings such as model/provider or messaging credentials).
+
+timezone: Australia/Sydney
+
+approvals:
+  # Unattended cron runs must never auto-approve dangerous commands.
+  cron_mode: deny
+
+cron:
+  max_parallel_jobs: 2
+  # Deliver outbox/approval text raw (no "Cronjob Response:" wrapper) and mirror
+  # cron deliveries into the chat session so replies such as "approve 42" have context.
+  wrap_response: false
+  mirror_delivery: true
+
+# Restrictive baseline: cron jobs must never inherit broad default toolsets if a
+# job's enabled_toolsets is omitted. Each LLM cron job pins its narrow toolset in
+# cron_manifest.json; no_agent jobs need no toolsets at all.
+# Telegram/Discord are limited to the skills tools + the ops MCP surface so
+# inbound replies like "approve 42", "skip 42", "status", "pause", "resume",
+# "resolved 42" and "outcome 42 interview" work without exposing terminal/browser.
+platform_toolsets:
+  cron: []
+  telegram: ["skills", "mcp-jobsearch_ops"]
+  discord: ["skills", "mcp-jobsearch_ops"]
+
+# Load the ops skill in every new gateway session so interactive command parsing
+# is reliable. The skill self-scopes: interactive chat uses mcp-jobsearch_ops;
+# scheduled weekly review uses only the read-only mcp-jobsearch_review tools.
+skills:
+  auto_load:
+    - jobsearch-ops
+
+browser:
+  # Use the image's local pinned Chromium (no cloud browser dependency).
+  cloud_provider: local
+
+# Optional Agent Screen / Webapp (desktop profile only). A non-loopback bind
+# engages Hermes's sign-in gate; configure a sign-in provider FIRST (e.g.
+# `hermes webapp password --username admin --password-stdin`) or the gateway
+# will refuse to start the Webapp listener:
+# webapp:
+#   enabled: true
+#   host: 0.0.0.0
+#   port: 9120
+
+# Five split MCP servers with narrow surfaces so each agent/cron job only sees
+# the tools for its stage. trust: full is intentional for our own local
+# stdio servers; all job text is still treated as untrusted data by the skills.
+mcp_servers:
+  jobsearch_eval:
+    command: /opt/data/venvs/jobsearch/bin/python
+    args: ["-m", "jobsearch.mcp", "--surface", "eval"]
+    env:
+      JOBSEARCH_HOME: /opt/data/jobsearch
+    trust: full
+  jobsearch_tailor:
+    command: /opt/data/venvs/jobsearch/bin/python
+    args: ["-m", "jobsearch.mcp", "--surface", "tailor"]
+    env:
+      JOBSEARCH_HOME: /opt/data/jobsearch
+    trust: full
+  jobsearch_review:
+    command: /opt/data/venvs/jobsearch/bin/python
+    args: ["-m", "jobsearch.mcp", "--surface", "review"]
+    env:
+      JOBSEARCH_HOME: /opt/data/jobsearch
+    trust: full
+  jobsearch_ops:
+    command: /opt/data/venvs/jobsearch/bin/python
+    args: ["-m", "jobsearch.mcp", "--surface", "ops"]
+    env:
+      JOBSEARCH_HOME: /opt/data/jobsearch
+    trust: full
+  jobsearch_submit:
+    command: /opt/data/venvs/jobsearch/bin/python
+    args: ["-m", "jobsearch.mcp", "--surface", "submit"]
+    env:
+      JOBSEARCH_HOME: /opt/data/jobsearch
+    trust: full
