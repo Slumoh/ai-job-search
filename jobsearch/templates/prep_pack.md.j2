@@ -1,0 +1,196 @@
+---
+job_id: {{ job.id | tojson }}
+company: {{ job.company | md | tojson }}
+role: {{ job.title | md | tojson }}
+stage: {{ stage | md | tojson }}
+stage_key: {{ stage_key | md | tojson }}
+role_family: {{ role_family | md | tojson }}
+vendor: {{ (vendor or "Unknown - verify invite") | md | tojson }}
+vendor_source: {{ vendor_source | md | tojson }}
+vendor_confidence: {{ vendor_confidence | md | tojson }}
+stage_confidence: {{ stage_confidence | md | tojson }}
+deadline_at: {{ (deadline_iso or "not supplied - verify portal") | md | tojson }}
+playbook_id: {{ playbook_id | md | tojson }}
+---
+
+# OA & Interview Prep Pack - {{ job.company | md }} | {{ job.title | md }}
+
+> **Deadline:** {{ deadline_iso | md if deadline_iso else "Not supplied - verify exact time in the official invite/portal." }}
+> **Current stage:** {{ stage | md }} ({{ stage_key | md }}) - format confidence **{{ stage_confidence }}**.
+> **Assessment vendor:** {{ vendor | md if vendor else "Not confirmed - verify in invite email" }} (source: {{ vendor_source }}, confidence: {{ vendor_confidence }}).
+> **Precedence rule:** {{ precedence_note }}
+> **Do first:** {{ priority_actions | join(" ") }}
+
+> **Practice-only integrity reminder:** {{ integrity_note }}
+
+## 1. 60-second brief
+
+- **Employer playbook:** {{ playbook_name }} ({{ playbook_id }}) - overall confidence **{{ playbook_confidence }}**.
+- **Role family:** {{ role_family }}.
+- **Current stage focus:** {{ stage_plan.format }}
+- **Timing/duration:** {{ stage_plan.duration_hint or "Verify in invite" }}
+- **Your strongest matched keywords:** {{ supported_keywords | join(", ") if supported_keywords else "None matched directly - use your evidence-ledger stories and honest bridges below." }}
+- **Biggest risks / gaps:** {{ gap_bridges | map(attribute="requirement") | join(", ") if gap_bridges else "No unsupported JD keywords detected; still only claim what your ledger proves." }}
+- **Integrity:** {{ integrity_note }}
+
+## 2. Assessment funnel & current stage
+
+**Employer funnel:** {{ funnel | join(" -> ") }}
+
+| Stage | Confidence | Vendor | Format | What it measures |
+|---|---|---|---|---|
+| {{ stage_key }} (current) | {{ stage_confidence }} | {{ vendor or "Not confirmed" }} | {{ stage_plan.format }} | {{ stage_plan.scoring_focus | join(", ") }} |
+
+{% if playbook.stages %}
+### Other known stages (later stages - keep brief)
+{% for key, sp in playbook.stages.items() %}
+{% if key != stage_key %}
+- **{{ key }}** - confidence **{{ sp.confidence }}**, vendor: {{ sp.vendor or "not named / verify" }}. {{ sp.format }}
+{% endif %}
+{% endfor %}
+{% endif %}
+
+## 3. Do-this-now plan
+
+{% for action in priority_actions %}
+{{ loop.index }}. {{ action }}
+{% endfor %}
+
+{% if stage_plan.prep_actions %}
+**Stage-specific actions:**
+{% for action in stage_plan.prep_actions %}
+- {{ action }}
+{% endfor %}
+{% endif %}
+
+## 4. Stage-specific prep drills
+
+{% for drill in drills %}
+### {{ loop.index }}. {{ drill.title }} ({{ drill.time_min }} min)
+
+**Prompt:** {{ drill.prompt }}
+
+**Expected steps:**
+{% for step in drill.expected_steps %}
+- {{ step }}
+{% endfor %}
+
+**Model answer / rubric:** {{ drill.model_answer }}
+{% if drill.resource_url %}
+**Practice link:** {{ drill.resource_url | safe_url }}
+{% endif %}
+
+{% endfor %}
+
+## 5. Your evidence-led stories (real ledger only)
+
+{% if stories %}
+{% for story in stories %}
+### {{ story.id }} - {{ story.title }}
+
+- **Source type:** {{ story.source_type }}{{ (" | **Link:** " ~ (story.url | safe_url)) if (story.url | safe_url) else "" }}
+- **Evidence IDs:** {{ story.evidence_ids | join(", ") }}
+- **Matched JD keywords:** {{ story.matched_keywords | join(", ") if story.matched_keywords else "closest available evidence (confirm relevance before using)" }}
+- **Use for:** {{ story.use_for | join(" / ") }}
+- **Evidence (verbatim from ledger):**
+{% for quote in story.quotes %}
+  - "{{ quote }}"
+{% endfor %}
+- **STAR outline:**
+{% for cue in story.outline %}
+  - {{ cue }}
+{% endfor %}
+- **Confirm before interview:** {{ story.confirm_before_interview }}
+
+{% endfor %}
+{% else %}
+No evidence-ledger bullets found in the profile. Add real projects/experience bullets before practising stories; do not invent examples.
+{% endif %}
+
+## 6. Projects to discuss (real profile evidence)
+
+{% if projects %}
+{% for project in projects %}
+### {{ project.name }}
+
+- **Link:** {{ (project.url | safe_url) or "No public link in profile - do not invent one" }}
+- **Tech:** {{ project.tech | join(", ") if project.tech else "Not listed" }}
+- **Matched JD keywords:** {{ project.matched_keywords | join(", ") if project.matched_keywords else "General project evidence" }}
+- **Evidence IDs:** {{ project.evidence_ids | join(", ") if project.evidence_ids else "None" }}
+- **Summary:** {{ project.summary }}
+{% if project.bullets %}
+- **Ledger bullets:**
+{% for bullet in project.bullets %}
+  - {{ bullet }}
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+{% else %}
+No projects found in the profile. Use real experience bullets only; never fabricate a project.
+{% endif %}
+
+## 7. Honest gap bridges (NEVER fabricate skills)
+
+{% if gap_bridges %}
+{% for gap in gap_bridges %}
+- **{{ gap.requirement }}** - status: **{{ gap.status }}**
+  - **Truthful bridge:** {{ gap.truthful_bridge }}
+  - **Do not claim:** {{ gap.do_not_claim }}
+  - **Proof in 48h:** {{ gap.proof_48h }}
+{% if gap.resource_url %}
+  - **Practice link:** {{ gap.resource_url | safe_url }}
+{% endif %}
+{% endfor %}
+{% else %}
+No unsupported JD keywords were detected against your ledger. Still never claim a skill, metric or experience that is not evidenced in your profile.
+{% endif %}
+
+## 8. Likely questions & answer outlines
+
+{% for q in questions %}
+### Q{{ loop.index }}. {{ q.question }}
+
+- **Type:** {{ q.qtype }} | **Likely stage:** {{ q.likely_stage }} | **Competency:** {{ q.competency }}
+- **Why asked:** {{ q.why_asked }}
+- **Answer frame:** {{ q.answer_frame }}
+- **Evidence IDs:** {{ q.evidence_ids | join(", ") if q.evidence_ids else "Use real ledger evidence only" }}
+- **Outline:**
+{% for line in q.outline %}
+  - {{ line }}
+{% endfor %}
+- **Avoid:** {{ q.avoid }}
+
+{% endfor %}
+
+## 9. Free practice resources
+
+{% for res in resources %}
+- [{{ res.label | md }}]({{ res.url | safe_url }}) - {{ res.why }}
+{% endfor %}
+
+## 10. Sources, confidence & unknowns
+
+**Confidence labels:** Confirmed = named on official employer/vendor page; Described = format confirmed but vendor unnamed; Reported = credible third-party/aggregator or not publicly verified. Invite email evidence always overrides this playbook.
+
+{% if sources %}
+**Sources (checked {{ "2026-12-31" }}):**
+{% for src in sources %}
+- [{{ src.label | md }}]({{ src.url | safe_url }}) - checked {{ src.checked_at }}{{ (" (" ~ src.used_for ~ ")") if src.used_for else "" }}
+{% endfor %}
+{% else %}
+No curated employer sources captured for this playbook; verify employer facts directly.
+{% endif %}
+
+**Unknowns / verify before starting:**
+{% for item in unknowns %}
+- {{ item }}
+{% endfor %}
+
+**Do-not list:**
+- Do not use live AI assistance, leaked questions, or another person during an assessment.
+- Do not claim any skill, metric or company fact absent from your evidence ledger or the sources above.
+
+---
+
+> **Practice-only integrity reminder:** {{ integrity_note }}

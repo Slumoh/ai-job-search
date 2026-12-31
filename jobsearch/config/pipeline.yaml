@@ -1,0 +1,65 @@
+# Pipeline operational configuration — Staged Autonomy (Hermes Docker Native)
+
+timezone: Australia/Sydney
+
+autonomy:
+  # draft_only | approval_required | auto_apply_safe_tier
+  mode: approval_required
+  # Explicit global safety switch before any unattended auto-submit is allowed
+  enable_auto_apply_safe_tier: false
+  # Even in auto_apply_safe_tier, only these verified safe adapters may auto-submit
+  safe_tier_allowlist:
+    - direct_email
+  daily_submission_cap: 8
+  daily_email_outreach_cap: 5
+  company_cooldown_days: 30
+  dry_run: true
+
+budgets:
+  t1_batch_size: 8
+  t1_min_queue_to_wake: 3
+  t1_max_wait_minutes: 30
+  t1_daily_cap: 120
+  # One deep-evaluation job per wake keeps LLM cost predictable (~1 per 30m tick).
+  t2_batch_size: 1
+  t2_daily_cap: 25
+  # Roughly 3-5 tailored applications/day across the 30m tailor ticks.
+  tailor_batch_size: 3
+  tailor_daily_cap: 15
+  exploration_share: 0.10
+
+notifications:
+  # telegram | discord | slack | email | local
+  channel: telegram
+  digest_max_items: 10
+  instant_alert_priority_bands:
+    - P0
+    - P1
+
+browser:
+  # Official Hermes image pins full Chromium at /etc/hermes/chromium-executable-path
+  chromium_executable: /etc/hermes/chromium-executable-path
+  headless: true
+  viewport_width: 1280
+  viewport_height: 900
+  locale: en-AU
+  timezone: Australia/Sydney
+  navigation_timeout_ms: 30000
+
+email_apply:
+  # Secrets live ONLY in /opt/data/jobsearch/.env (never in git)
+  smtp_host_env: JOBSEARCH_SMTP_HOST
+  smtp_port_env: JOBSEARCH_SMTP_PORT
+  smtp_user_env: JOBSEARCH_SMTP_USER
+  smtp_pass_env: JOBSEARCH_SMTP_PASS
+  from_address_env: JOBSEARCH_FROM_EMAIL
+  imap_host_env: JOBSEARCH_IMAP_HOST
+  imap_port_env: JOBSEARCH_IMAP_PORT
+  imap_user_env: JOBSEARCH_IMAP_USER
+  imap_pass_env: JOBSEARCH_IMAP_PASS
+  alert_folder: INBOX
+  outcome_folder: INBOX
+
+tuning:
+  min_sample_size: 20
+  min_cohort_age_days: 21

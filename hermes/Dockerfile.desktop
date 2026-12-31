@@ -1,0 +1,27 @@
+# Desktop-profile image for the optional Agent Screen (Xfce/TigerVNC baked in).
+#
+# Same official v1.1.2-desktop base as Hermes; only adds poppler-utils for
+# mechanical CV/prep-pack PDF QA (absent from the stock image) and bakes the
+# jobsearch source + deployment kit under /opt.
+# Pin the digest for reproducible builds:
+#   FROM nousresearch/hermes-agent:v1.1.2-desktop@sha256:<digest>
+FROM nousresearch/hermes-agent:v1.1.2-desktop
+
+USER root
+
+RUN if ! command -v pdftotext >/dev/null 2>&1 || ! command -v pdfinfo >/dev/null 2>&1; then \
+        apt-get -o Acquire::Retries=3 update && \
+        apt-get -o Acquire::Retries=3 install -y --no-install-recommends poppler-utils && \
+        rm -rf /var/lib/apt/lists/*; \
+    fi
+
+COPY jobsearch/pyproject.toml jobsearch/README.md /opt/jobsearch-src/
+COPY jobsearch/src/ /opt/jobsearch-src/src/
+COPY jobsearch/config/ /opt/jobsearch-src/config/
+COPY jobsearch/templates/ /opt/jobsearch-src/templates/
+
+COPY hermes/ /opt/hermes-deploy/
+RUN chmod +x /opt/hermes-deploy/install.sh /opt/hermes-deploy/sync.sh /opt/hermes-deploy/scripts/*.sh
+
+# s6-overlay drops to the `hermes` user using HERMES_UID/HERMES_GID for services.
+USER root

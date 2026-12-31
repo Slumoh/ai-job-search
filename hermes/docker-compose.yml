@@ -1,0 +1,84 @@
+# Hermes Agent + jobsearch Docker Compose deployment.
+#
+# Run from the repository root or from hermes/:
+#   cd hermes
+#   HERMES_UID=$(id -u) HERMES_GID=$(id -g) docker compose up -d --build gateway
+#
+# All persistent state (Hermes config/.env/state/skills/scripts/cron + the
+# jobsearch venv/config/SQLite DB) lives under /opt/data, backed by the named
+# volume `hermes-data`. A host bind mount can replace it (use only one).
+
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: hermes/Dockerfile
+    image: jobsearch-hermes:local
+    container_name: hermes-jobsearch-gateway
+    restart: unless-stopped
+    command: ["gateway", "run"]
+    environment:
+      HERMES_UID: ${HERMES_UID:-10000}
+      HERMES_GID: ${HERMES_GID:-10000}
+      HERMES_HOME: /opt/data
+      TZ: Australia/Sydney
+      JOBSEARCH_HOME: /opt/data/jobsearch
+      JOBSEARCH_CONFIG_DIR: /opt/data/jobsearch/config
+    env_file:
+      - path: ../.env
+        required: false
+    volumes:
+      - hermes-data:/opt/data
+      # Optional host bind mount instead of the named volume:
+      # - /srv/hermes-data:/opt/data
+      - ../jobsearch:/opt/jobsearch-src:ro
+    mem_limit: 4g
+    cpus: 2.0
+    # Optional: expose the gateway-served Webapp / Agent Screen on loopback.
+    # Requires webapp.enabled: true and webapp.host: 0.0.0.0 in config.yaml.
+    # NOTE: a non-loopback bind engages Hermes v1.1.2's sign-in gate; configure
+    # basic auth (`hermes webapp password`) or Nous Portal OAuth before starting,
+    # or the gateway refuses to start the Webapp listener.
+    # ports:
+    #   - "127.0.0.1:9120:9120"
+
+  # Optional desktop profile / Agent Screen for HUMAN handoff (Tier 2 forms are
+  # prefilled headlessly by the no_agent submit script and close; the human
+  # opens the apply URL/screenshot from the notification and completes manually).
+  # Built from Dockerfile.desktop (official `-desktop` Xfce/TigerVNC image plus
+  # poppler-utils and the jobsearch bundle). Mutually exclusive with `gateway`
+  # on the same /opt/data volume: stop the slim gateway first, then:
+  #   docker compose --profile desktop up -d --build desktop
+  # Configure a Webapp sign-in provider (`hermes webapp password` or OAuth)
+  # before enabling webapp.host: 0.0.0.0; the screen is off until started with
+  # `hermes computer-use screen start` (or the Webapp "Start screen" button).
+  # There is no raw VNC port: noVNC is embedded in the authenticated Webapp.
+  desktop:
+    profiles: ["desktop"]
+    build:
+      context: ..
+      dockerfile: hermes/Dockerfile.desktop
+    image: jobsearch-hermes-desktop:local
+    container_name: hermes-jobsearch-desktop
+    restart: unless-stopped
+    command: ["gateway", "run"]
+    environment:
+      HERMES_UID: ${HERMES_UID:-10000}
+      HERMES_GID: ${HERMES_GID:-10000}
+      HERMES_HOME: /opt/data
+      TZ: Australia/Sydney
+      JOBSEARCH_HOME: /opt/data/jobsearch
+      JOBSEARCH_CONFIG_DIR: /opt/data/jobsearch/config
+    env_file:
+      - path: ../.env
+        required: false
+    volumes:
+      - hermes-data:/opt/data
+      - ../jobsearch:/opt/jobsearch-src:ro
+    mem_limit: 4g
+    cpus: 2.0
+    ports:
+      - "127.0.0.1:9120:9120"
+
+volumes:
+  hermes-data:

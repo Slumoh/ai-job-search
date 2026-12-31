@@ -1,0 +1,380 @@
+# Multi-lane zero-token job discovery configuration
+# Target: Australia (hybrid/onsite + AU-remote) + Global Remote
+# Focus: Commerce (Economics + Data Analytics) gateways, remote data ops/BI, selective AI gigs, scam-filtered data entry
+# Live-verified ATS slugs (31 Dec 2026); stale/poison slugs explicitly excluded.
+
+defaults:
+  request_timeout_s: 20
+  max_retries: 3
+  user_agent: "HermesJobSearch/0.1 (personal-job-search; contact=local)"
+  repost_window_days: 90
+
+# Global keyword queries used by aggregators & remote boards
+search_queries:
+  gateway_data_commercial:
+    - "data coordinator"
+    - "reporting coordinator"
+    - "data operations"
+    - "data quality"
+    - "junior data analyst"
+    - "insights officer"
+    - "revenue operations"
+    - "pricing analyst"
+    - "demand planner"
+    - "spend analyst"
+    - "people analytics"
+    - "commercial analyst junior"
+  remote_data_ops_bi:
+    - "CRM data"
+    - "master data"
+    - "ecommerce data analyst"
+    - "reporting analyst"
+    - "power bi"
+    - "sql analyst junior"
+    - "bookkeeping assistant"
+    - "financial operations"
+    - "research assistant economics"
+  ai_eval_gig:
+    - "economics trainer"
+    - "finance data annotator"
+    - "AI evaluator finance"
+  remote_data_entry:
+    - "remote data entry"
+    - "data processing assistant"
+
+locations:
+  primary_country: Australia
+  allowed_countries:
+    - australia
+    - au
+    - apac
+    - worldwide
+    - global
+    - anywhere
+    - remote
+  au_cities:
+    - sydney
+    - melbourne
+    - brisbane
+    - perth
+    - adelaide
+    - canberra
+    - hobart
+    - darwin
+    - nsw
+    - vic
+    - qld
+
+# Lane 1: Email Alert IMAP Ingestion (ZERO scraping risk, instant SEEK/LinkedIn/Indeed/Prosple/APSJobs alerts)
+imap_alerts:
+  enabled: false # flip true after setting JOBSEARCH_IMAP_* in /opt/data/jobsearch/.env
+  tier: email
+  max_messages_per_run: 50
+  trusted_senders:
+    - seek.com.au
+    - au.seek.com
+    - seek.co.nz
+    - seek.com
+    - linkedin.com
+    - indeed.com
+    - glassdoor.com
+    - glassdoor.com.au
+    - prosple.com
+    - prosple.com.au
+    - apsjobs.gov.au
+    - iworkfor.nsw.gov.au
+    - nsw.gov.au
+    - hatch.team
+    - google.com
+    - gradconnection.com
+
+# Lane 2: Direct Public ATS APIs (highest freshness, zero token cost, direct employer signal)
+# Expanded watchlist from live verification 2026-12-31 10:28 UTC: 43 qualifying boards.
+greenhouse:
+  enabled: true
+  tier: fast
+  rate_limit_rpm: 30
+  boards:
+    # AU
+    - { slug: quantium, company: Quantium }
+    - { slug: cultureamp, company: Culture Amp }
+    - { slug: eucalyptus, company: Eucalyptus }
+    - { slug: nousgroup, company: Nous Group }
+    - { slug: nearmap, company: Nearmap }
+    - { slug: whogivesacrap, company: Who Gives A Crap }
+    # Global / APAC
+    - { slug: block, company: Block }
+    - { slug: stripe, company: Stripe }
+    - { slug: gitlab, company: GitLab }
+    - { slug: canonical, company: Canonical }
+    - { slug: cloudflare, company: Cloudflare }
+    - { slug: elastic, company: Elastic }
+    - { slug: mongodb, company: MongoDB }
+    - { slug: agoda, company: Agoda }
+    - { slug: coupang, company: Coupang }
+    - { slug: xendit, company: Xendit }
+    - { slug: groww, company: Groww }
+    - { slug: twilio, company: Twilio }
+    - { slug: airbnb, company: Airbnb }
+    # Explicitly excluded poison/dead slugs: "remote" (General Assembly Remote Jobs — poison),
+    # "wise" (US insurance), "nous" (wrong company), "remotecom" (0 active jobs),
+    # "vercel" (no APAC target roles today; use greenhouse:vercel only if broadening).
+
+ashby:
+  enabled: true
+  tier: fast
+  rate_limit_rpm: 30
+  boards:
+    - { slug: xero, company: Xero }
+    - { slug: airwallex, company: Airwallex }
+    - { slug: siteminder, company: SiteMinder }
+    - { slug: supabase, company: Supabase }
+    - { slug: notion, company: Notion }
+    # Explicitly excluded poison/dead slugs: "vercel" (0 jobs/wrong vendor),
+    # "zip" (US procurement software, not Zip Co), "nous" (US startup, not Nous Group),
+    # "eucalyptus" (0 jobs stale duplicate).
+
+lever:
+  enabled: true
+  tier: fast
+  rate_limit_rpm: 30
+  boards:
+    - { slug: palantir, company: Palantir, region: us }
+    - { slug: meesho, company: Meesho }
+    - { slug: ninjavan, company: Ninja Van }
+    - { slug: paytm, company: Paytm }
+    # Explicitly excluded dead/poison slugs: "spotter" (HTTP 404; greenhouse:spotter is
+    # a US ad-tech board with no APAC target roles), "immutable" (0 jobs).
+
+workday:
+  enabled: true
+  tier: slow
+  rate_limit_rpm: 10
+  boards:
+    - { tenant: cba, shard: wd3, site: CommBank_Careers, company: Commonwealth Bank }
+    - { tenant: nab, shard: wd3, site: NAB_Careers, company: NAB }
+    - { tenant: rba, shard: wd105, site: RBA_Careers, company: Reserve Bank of Australia }
+    - { tenant: grantthorntonaus, shard: wd105, site: GTA, company: Grant Thornton Australia }
+    - { tenant: bdoau, shard: wd105, site: BDOEarlyCareers, company: BDO Australia }
+    - { tenant: transurban, shard: wd3, site: TU_AU, company: Transurban }
+    - { tenant: cochlear, shard: wd3, site: Cochlear_Careers, company: Cochlear }
+    # Australian universities (verified 31 Dec 2026) — direct RA/data/professional scanning
+    - { tenant: usyd, shard: wd105, site: USYD_EXTERNAL_CAREER_SITE, company: University of Sydney }
+    - { tenant: uq, shard: wd3, site: uqcareers, company: University of Queensland }
+    - { tenant: mq, shard: wd3, site: CareersatMQ, company: Macquarie University }
+    # Excluded stale/zero-fit: telstra (99 retail/field roles), agl (1 wind technician),
+    # qantas (0 active jobs).
+
+teamtailor:
+  enabled: true
+  tier: slow
+  rate_limit_rpm: 15
+  max_pages: 10
+  boards:
+    - { slug: petcircle-1744336448, company: Pet Circle, feed_url: "https://petcircle-1744336448.teamtailor.com/jobs.rss" }
+    - { slug: osome, company: OSOME, feed_url: "https://careers.osome.com/jobs.rss" }
+    # Explicitly excluded poison: "up" (Swedish school Utvecklingspedagogik, not Up bank).
+
+recruitee_xml:
+  enabled: false
+  tier: slow
+  rate_limit_rpm: 15
+  boards: []
+  # No qualifying APAC/global target-fit live board. Excluded poison/demo: "personio"
+  # (demo/test offer, not real Personio hiring); "timedoctor" (no APAC target roles).
+
+bamboohr:
+  enabled: false
+  tier: slow
+  rate_limit_rpm: 15
+  boards: []
+  # No qualifying live boards; HTTP 200 with [] is possible for nonexistent slugs.
+  # Excluded poison/test: "seek" (SEEK Test), "rba" (The Roger Bacon Academy, US),
+  # "squiz" (test/demo positions); "shippit" live but 0 target-fit roles.
+
+breezy:
+  enabled: true
+  tier: slow
+  rate_limit_rpm: 15
+  boards:
+    - { slug: stake, company: Stake }
+    - { slug: duolingo, company: Duolingo }
+    # Explicitly excluded poison: "prospa" (Prospa, Yaba, Nigeria — not Australian Prospa);
+    # "healthmatch" live but only a full-stack engineer role.
+
+# Lane 2b: Australian VC portfolio boards via Getro public Next.js data API
+# buildId is discovered dynamically from each board's /jobs HTML (__NEXT_DATA__).
+# All six boards advertise Crawl-delay: 1 (rate_limit_rpm: 60 = 1 req/sec).
+getro_vc:
+  enabled: true
+  tier: slow
+  rate_limit_rpm: 60
+  fetch_details: true
+  keywords:
+    - "data"
+    - "analyst"
+    - "finance"
+    - "economics"
+    - "research"
+    - "operations"
+    - "reporting"
+    - "commercial"
+  boards:
+    - { slug: airtree, company: AirTree Ventures, board_url: "https://jobs.airtree.vc/jobs", network: 7418 }
+    - { slug: blackbird, company: Blackbird, board_url: "https://jobs.blackbird.vc/jobs", network: 219 }
+    - { slug: squarepeg, company: Square Peg, board_url: "https://squarepeg.getro.com/jobs", network: 243 }
+    - { slug: folklore, company: Folklore, board_url: "https://roles.folklore.vc/jobs", network: 1730 }
+    - { slug: oneventures, company: OneVentures, board_url: "https://jobs.one-ventures.com.au/jobs", network: 1028 }
+    - { slug: antler, company: Antler, board_url: "https://careers.antler.co/jobs", network: 7715 }
+
+# Lane 2c: Government, research & economics zero-token feeds
+au_research_gov:
+  enabled: true
+  tier: fast
+  rate_limit_rpm: 30
+  iworkforsa:
+    enabled: true
+    tier: fast
+    rate_limit_rpm: 30 # robots Crawl-delay: 2
+    base_url: "https://www.iworkfor.sa.gov.au"
+    warmup_url: "https://www.iworkfor.sa.gov.au/page.php?pageID=842"
+    api_url: "https://www.iworkfor.sa.gov.au/iworkforsa/api/jobs.php"
+  ea_opportunities:
+    enabled: true
+    tier: fast
+    url: "https://www.effectivealtruism.org/api/opportunities"
+  eightyk_hours:
+    enabled: true
+    tier: fast
+    app_id: "W6KM1UDIB3"
+    api_key: "d1d7f2c8696e7b36837d5ed337c4a319"
+    index: "jobs_prod"
+    queries:
+      - "research assistant"
+      - "economics"
+      - "data analyst"
+      - "policy analyst"
+      - "economic research"
+      - "finance analyst"
+  predoc:
+    enabled: true
+    tier: fast
+    urls:
+      - "https://www.predoc.org/opportunities"
+      - "https://www.predoc.org/ra-opportunities"
+    keywords:
+      - "research"
+      - "predoc"
+      - "pre-doc"
+      - "pre-doctoral"
+      - "predoctoral"
+      - "econom"
+      - "data"
+      - "financ"
+      - "statistic"
+      - "econometric"
+      - "policy"
+      - "analyst"
+      - "quantitativ"
+      - "assistant"
+  fri_careers:
+    enabled: true
+    tier: fast
+    url: "https://forecastingresearch.org/careers"
+    fetch_details: true
+    keywords:
+      - "research"
+      - "assistant"
+      - "data"
+      - "analyst"
+      - "economics"
+      - "forecast"
+
+# Lane 2d: Optional AI-expert marketplace (opt-in; disabled by default)
+micro1:
+  enabled: false
+  tier: slow
+  rate_limit_rpm: 15
+  url: "https://prod-api.micro1.ai/api/v1/job/portal"
+  limit: 100
+  max_pages: 1
+  filters:
+    type: ["EXPERT"]
+  keywords:
+    - "data"
+    - "economics"
+    - "economic"
+    - "finance"
+    - "financial"
+    - "research"
+    - "analyst"
+    - "analysis"
+    - "policy"
+    - "business"
+    - "statistics"
+    - "accounting"
+    - "audit"
+
+# Lane 3: Meta-Aggregator & Public Remote Feeds (zero API key required for core feeds)
+freehire:
+  enabled: true
+  tier: fast
+  base_url: https://freehire.dev/api/v1
+  rate_limit_rpm: 20
+  posted_within_days: 45
+  countries: ["AU"]
+  include_remote: true
+  queries:
+    - "data analyst"
+    - "data operations"
+    - "reporting analyst"
+    - "business intelligence"
+    - "revenue operations"
+    - "pricing analyst"
+    - "commercial analyst"
+    - "economics"
+
+remote_feeds:
+  himalayas:
+    enabled: true
+    tier: fast
+    url: https://himalayas.app/jobs/api
+    limit: 50
+  weworkremotely:
+    enabled: true
+    tier: fast
+    feeds:
+      - https://weworkremotely.com/categories/remote-programming-jobs.rss
+      - https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss
+      - https://weworkremotely.com/remote-jobs.rss
+  remoteok:
+    enabled: true
+    tier: slow
+    url: https://remoteok.com/api
+  arbeitnow:
+    enabled: true
+    tier: slow
+    url: https://www.arbeitnow.com/api/job-board-api
+  working_nomads:
+    enabled: true
+    tier: slow
+    url: https://www.workingnomads.com/api/exposed_jobs/
+  nodesk:
+    enabled: true
+    tier: slow
+    url: https://nodesk.co/remote-jobs/index.xml
+
+# Lane 4: Optional Low-Volume JobSpy Sweep (SEEK, Indeed, Glassdoor — disabled by default for strict ToS hygiene)
+jobspy:
+  enabled: false
+  tier: slow
+  sites: ["seek", "indeed"]
+  country_indeed: "australia"
+  location: "Sydney, NSW"
+  results_wanted: 15
+  hours_old: 48
+  queries:
+    - "junior data analyst"
+    - "data coordinator"
+    - "reporting coordinator"
+    - "revenue operations"

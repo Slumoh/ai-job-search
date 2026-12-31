@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ profile.name }} - Cover Letter</title>
+  <style>
+    @page {
+      size: {{ page_format }};
+      margin: 14mm 16mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-family: Inter, Liberation Sans, DejaVu Sans, Arial, sans-serif;
+      font-size: 10.2pt;
+      line-height: 1.42;
+    }
+    header {
+      margin: 0 0 14px 0;
+      padding: 0 0 7px 0;
+      border-bottom: 0.8pt solid #1a1a1a;
+    }
+    h1 {
+      margin: 0;
+      padding: 0;
+      font-size: 18pt;
+      line-height: 1.15;
+      font-weight: 700;
+    }
+    .contact {
+      margin: 3px 0 0 0;
+      font-size: 8.9pt;
+      line-height: 1.35;
+      color: #222222;
+    }
+    p {
+      margin: 0 0 9px 0;
+      text-align: left;
+    }
+    .meta {
+      margin: 0 0 12px 0;
+      font-size: 9.6pt;
+      line-height: 1.4;
+      color: #222222;
+    }
+    .salutation {
+      margin: 0 0 9px 0;
+    }
+    .closing {
+      margin: 14px 0 0 0;
+    }
+    p, li {
+      orphans: 2;
+      widows: 2;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{ profile.name }}</h1>
+    <p class="contact">
+      {% if profile.email %}{{ profile.email }}{% endif %}{% if profile.email and profile.phone %} | {% endif %}{% if profile.phone %}{{ profile.phone }}{% endif %}{% if city_state %} | {{ city_state }}{% endif %}{% if profile.country %} | {{ profile.country }}{% endif %}{% if linkedin_display %} | {{ linkedin_display }}{% endif %}{% if github_display %} | {{ github_display }}{% endif %}{% if portfolio_display %} | {{ portfolio_display }}{% endif %}
+    </p>
+  </header>
+
+  <p class="meta">{{ letter_date }}<br>{{ job.company }}{% if job.location %} | {{ job.location }}{% endif %}</p>
+
+  <p class="salutation">{{ plan.cover_letter_salutation }}</p>
+
+  {% for paragraph in plan.cover_letter_paragraphs %}
+  <p>{{ paragraph.text }}</p>
+  {% endfor %}
+
+  <p class="closing">Sincerely,<br><strong>{{ profile.name }}</strong></p>
+</body>
+</html>

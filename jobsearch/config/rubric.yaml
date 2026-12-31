@@ -1,0 +1,302 @@
+# Scoring rubric, lane weights, scam/ghost thresholds, and Tier 0 filters
+# Server-side Python ALWAYS computes final scores — LLMs only supply subscores + evidence.
+
+fit_weights:
+  technical: 0.30
+  experience: 0.25
+  behavioral: 0.15
+  career_gateway: 0.30
+
+# "Worth It" composite weights tailored to user's selected lanes:
+# balances career gateway lift, remote/student flexibility, pay-to-effort, and first-mover freshness.
+worth_it_weights:
+  fit: 0.35
+  career_gateway: 0.25
+  remote_flex: 0.15
+  pay_effort: 0.15
+  freshness: 0.10
+
+# Priority lane multipliers (applied gently before clamping 0..100)
+lane_multipliers:
+  gateway_data_commercial: 1.05
+  remote_data_ops_bi: 1.05
+  student_intern_grad: 1.03
+  ai_eval_gig: 0.88       # side cash only; strict pay floor required
+  remote_data_entry: 0.82 # must clear strict scam & pay filters
+  unclassified: 0.80
+
+thresholds:
+  t1_pass_to_t2: 52.0
+  apply_now_worth_it: 68.0
+  shortlist_worth_it: 55.0
+  verify_first_min_freshness: 30
+  max_scam_risk_apply: 25
+  max_ghost_risk_apply: 45
+  scam_hard_block: 65
+  min_confidence_auto: 0.78
+
+pay_floors:
+  au_hourly_aud_min: 26.0
+  au_annual_aud_min: 55000.0
+  remote_hourly_usd_min: 18.0
+  ai_eval_hourly_usd_min: 25.0
+  data_entry_suspicious_hourly_usd_max: 38.0
+
+tier0_filters:
+  # Titles that immediately disqualify an entry/student/junior search
+  reject_title_patterns:
+    - '\bsenior\b'
+    - '\bsr\.?\b'
+    - '\bstaff\b'
+    - '\bprincipal\b'
+    - '\bdirector\b'
+    - '\bvp\b'
+    - '\bvice president\b'
+    - '\bhead of\b'
+    - '\bchief\b'
+    - '\blead\b(?!\s+generation)'
+    # Do not reject "Global Equity Fund Manager" (client descriptor) as role seniority.
+    - '(?<!fund )\bmanager\b(?!\s+assistant)'
+    - '\bpartner\b'
+    - '\barchitect\b'
+    - '\bdistinguished\b'
+    - '\bfellow\b(?!ship)'
+    - '\bassociate director\b'
+    - '\bsenior associate\b'
+    - '\bteam lead\b'
+    - '\bengineering manager\b'
+    - '\bteacher\b'
+    - '\blecturer\b'
+    - '\bprofessor\b'
+    - '\bnational executive\b'
+  # NEW: title-level non-target role rejections (0-token, applied to title only)
+  non_target_title_patterns:
+    - '\b(?:software|backend|back-end|frontend|front-end|full[\s-]?stack|platform|infrastructure|network|security|cloud|devops|sre|site\s+reliability|systems?|electrical|mechanical|civil|structural|chemical|process|solutions?)\s+engineers?\b'
+    - '\b(?:backend|back-end|frontend|front-end|full[\s-]?stack|sre)\b'
+    - '^\s*engineer\s*[-–—:]\s*'
+    - '\bdata\s+cent(?:er|re)s?\b|\bcritical\s+infrastructure\b'
+    - '\bsoftware\s+and\s+data\s+engineers?\b|\btechnical\s+advisor\b'
+    - '\b(?:product|graphic|motion|visual|ux|ui|web|brand|interior)\s+designer\b|\bvideo\s*editor\b'
+    - '\bcontent\s+(?:orchestrator|writer|creator|producer)\b|\bcopywriter\b'
+    - '\b(?:account\s+executive|account\s+manager|sales\s+(?:development|representative|executive|associate)|business\s+development|inbound\s+sales|outbound\s+sales|inside\s+sales|enterprise\s+sales|bdr|sdr)\b'
+    - '\b(?:customer\s+(?:experience|success|support|service|happiness)|client\s+engagement|client\s+success|help\s*desk|call\s+cent(?:er|re)|community\s+(?:manager|specialist)|social\s+media)\b'
+    - '\bmarketing\b(?!\s+(?:data|analytics|analyst|insights|operations|ops))'
+    - '\baccountants?\b|\bauditors?\b|\b(?:tax|audit)\s+(?:analyst|manager|senior|associate|specialist)\b'
+    - '\b(?:accounts\s+(?:payable|receivable)|payroll)\b'
+    - '\b(?:lawyer|legal\s+counsel|counsel|paralegal|solicitor|attorney)\b'
+    - '\b(?:recruiter|recruitment|talent\s+acquisition)\b'
+    - '\b(?:nurse|chef|mechanic|plumber|electrician|teacher|lecturer|professor|tutor)\b'
+    - '\b(?:operations\s+supervisor|supervisor|gm\b|general\s+manager|tourism|travel\s+operations|service\s+operations|field\s+operations|finops|facilities\s+operations)\b'
+  # Positive role-lane keyword clusters
+  lane_keywords:
+    gateway_data_commercial:
+      - "data coordinator"
+      - "reporting coordinator"
+      - "data operations"
+      - "data ops"
+      - "data quality"
+      - "data steward"
+      - "data governance"
+      - "revenue operations"
+      - "revops"
+      - "sales operations"
+      - "pricing analyst"
+      - "commercial analyst"
+      - "supply chain analyst"
+      - "demand planner"
+      - "demand analyst"
+      - "inventory analyst"
+      - "procurement analyst"
+      - "spend analyst"
+      - "people analytics"
+      - "workforce analytics"
+      - "insights officer"
+      - "insights analyst"
+      - "fraud operations"
+      - "credit risk"
+      - "risk analyst"
+      - "marketing analyst"
+      - "growth analyst"
+      - "junior data analyst"
+      - "data analyst"
+      - "economist"
+      - "fp&a"
+      - "performance analyst"
+      - "strategic finance"
+      - "commercial finance"
+      - "finance analyst"
+      - "revenue analyst"
+      - "credit analyst"
+      - "business operations analyst"
+      - "property analyst"
+      - "quantitative analyst"
+      - "financial analyst"
+      - "commercial insights"
+      - "business insights"
+      - "revenue strategy"
+      - "economics"
+      - "economic analyst"
+      - "financial services operations"
+    remote_data_ops_bi:
+      - "master data"
+      - "reporting analyst"
+      - "business intelligence"
+      - "bi analyst"
+      - "bookkeeping"
+      - "bookkeeper"
+      - "accounts assistant"
+      - "data governance"
+      - "data quality"
+      - "reporting & data"
+      - "dashboard analyst"
+      - "crm analyst"
+      - "data operations"
+    ai_eval_gig:
+      - "ai trainer"
+      - "ai evaluator"
+      - "ai tutor"
+      - "ai coding instructor"
+      - "data annotation"
+      - "data annotator"
+      - "rlhf"
+      - "model evaluation"
+      - "model evaluator"
+      - "model responses"
+      - "evaluate model"
+      - "train ai"
+      - "ai training"
+      - "economics trainer"
+      - "finance data annotator"
+    remote_data_entry:
+      - "data entry"
+      - "data processing"
+      - "data clerk"
+      - "order entry"
+      - "records clerk"
+    student_intern_grad:
+      - "intern"
+      - "internship"
+      - "vacationer"
+      - "cadet"
+      - "cadetship"
+      - "graduate"
+      - "undergraduate"
+      - "student"
+      - "co-op"
+      - "penultimate"
+      - "trainee"
+  # Weak context keywords (only count in description when backed by a title hit
+  # or a second core keyword; a single mention must never decide a lane).
+  lane_weak_keywords:
+    gateway_data_commercial:
+      - "economic"
+      - "hris"
+    remote_data_ops_bi:
+      - "crm"
+      - "hubspot"
+      - "salesforce"
+      - "catalog"
+      - "e-commerce"
+      - "ecommerce"
+      - "sql"
+      - "power bi"
+      - "tableau"
+      - "looker"
+      - "financial operations"
+      - "research assistant"
+      - "market research"
+    ai_eval_gig:
+      - "mercor"
+      - "outlier"
+      - "dataannotation"
+      - "surge ai"
+      - "scale ai"
+      - "rubric"
+      - "alignerr"
+      - "micro1"
+      - "prolific"
+      - "turing"
+      - "meridial"
+      - "handshake ai"
+  # Guardrail for roles that match no lane keyword: keep only clear target
+  # title terms backed by at least two concrete data/commercial skill terms.
+  unclassified_fallback:
+    strong_title_terms:
+      - analyst
+      - analytics
+      - data
+      - intelligence
+      - reporting
+      - insights
+      - commercial
+      - economics
+      - economist
+      - research
+      - bookkeep
+      - accounts
+      - revenue
+      - pricing
+      - planning
+      - forecast
+      - operations
+      - ops
+      - consultant
+    min_skill_hits: 2
+    skill_terms:
+      - sql
+      - excel
+      - python
+      - power bi
+      - tableau
+      - dashboard
+      - reporting
+      - forecast
+      - financial model
+      - data analysis
+      - analysis
+      - analytics
+      - kpi
+      - pricing
+      - commercial
+      - economics
+      - econometric
+      - market research
+      - crm
+      - revenue
+      - budget
+      - bi
+      - data sets
+      - insights
+      - stakeholder
+  # Freshness decay curve (hours convert to days in t0.compute_freshness_score)
+  freshness:
+    p3_decay_days: 42
+    p3_floor: 15
+    p3_full_stale_days: 90
+    grad_program_grace_days: 60
+    grad_program_floor: 35
+  # Hard-block experience requirement regexes (5+ years required)
+  max_required_years_experience: 3
+  # Hard-block fee-charging "internship placement" agencies & unpaid full-time traps
+  blocked_organizations:
+    - "readygrad"
+    - "australian internships"
+    - "premium graduate placements"
+    - "career dc"
+  # Banned AI-slop phrases for the CV/cover-letter mechanical QA linter
+  banned_cliches:
+    - "passionate about"
+    - "leverage my skills"
+    - "hit the ground running"
+    - "i believe i would be a great fit"
+    - "delve into"
+    - "synergy"
+    - "results-driven professional"
+    - "dynamic environment"
+    - "fast-paced environment"
+    - "testament to"
+    - "tapestry"
+    - "spearheaded a holistic"
+    - "proven track record"
+    - "detail-oriented team player"
+    - "think outside the box"

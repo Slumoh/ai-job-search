@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jobsearch"
+version = "0.1.0"
+description = "Hermes-native autonomous job discovery, evaluation, CV tailoring, and staged-autonomy submission engine"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "pydantic>=2.9,<3.0",
+    "pyyaml>=6.0.2,<7.0",
+    "httpx>=0.27,<1.0",
+    "jinja2>=3.1.4,<4.0",
+    "beautifulsoup4>=4.12,<5.0",
+    "python-docx>=1.1.2,<2.0",
+    "mcp>=2.0,<3.0",
+    "typer>=0.12,<1.0",
+    "rich>=13.8,<15.0",
+]
+
+[project.optional-dependencies]
+browser = [
+    "playwright>=1.49,<2.0",
+]
+jobspy = [
+    "python-jobspy>=1.1.75",
+]
+pdf = [
+    "pypdf>=5.0,<7.0",
+]
+dev = [
+    "pytest>=8.3,<10.0",
+    "pytest-asyncio>=0.24,<2.0",
+    "respx>=0.21,<1.0",
+    "ruff>=0.7,<1.0",
+    "pypdf>=5.0,<7.0",
+]
+
+[project.scripts]
+jobsearch = "jobsearch.cli:app"
+jobsearch-mcp = "jobsearch.mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jobsearch"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"config" = "jobsearch/_bundled/config"
+"templates" = "jobsearch/_bundled/templates"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

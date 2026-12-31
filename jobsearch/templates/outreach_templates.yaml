@@ -1,0 +1,66 @@
+# Sharp, non-cringe post-application outreach templates.
+# Single-brace placeholders are filled from profile/job evidence at draft time.
+# Rules: 75-110 words, no AI cliches, no em dashes, one clear ask, no flattery.
+
+templates:
+  hiring_manager_post_apply:
+    id: hiring_manager_post_apply
+    name: Hiring Manager Post-Apply
+    recipient_role: hiring_manager
+    channel: email
+    subject: "Applied for {role} at {company}"
+    body: >
+      Hi {hiring_manager_name}, I recently applied for the {role} role at {company}.
+      {proof_line} I am keen to contribute to your team's work in {skills_line}.
+      I am currently completing {degree_line}, and I would welcome a brief
+      conversation about the role and your team's priorities. Happy to share more
+      detail about my background or answer any questions you have about my
+      application. I have attached my CV so you have the full picture, and I am
+      happy to walk through any part of it in more detail. Thanks for your time,
+      {candidate_name}.
+
+  recruiter_post_apply:
+    id: recruiter_post_apply
+    name: Recruiter Post-Apply
+    recipient_role: recruiter
+    channel: email
+    subject: "{role} application - {candidate_name}"
+    body: >
+      Hi {recruiter_name}, I have just submitted my application for the {role} role
+      at {company}. {proof_line} My background covers {skills_line}, and I am
+      available for {availability_line}. I would appreciate being kept in mind for
+      this role or similar openings on your team. Happy to provide any additional
+      details you need to move my application forward. I am based in {location} and
+      can start within {notice_period}, and I am happy to complete any assessments
+      or screening steps your team uses. Thanks for your time, {candidate_name}.
+
+  alumni_warm_question:
+    id: alumni_warm_question
+    name: Alumni Warm Question
+    recipient_role: alumni
+    channel: linkedin_dm
+    subject: ""
+    body: >
+      Hi {alumni_name}, I am a {degree_line} student at {school} and came across
+      your path into {role} work at {company}. I am applying for the {role} role
+      and trying to understand what makes someone effective on your team.
+      {proof_line} Would you be open to a brief chat about how you built your
+      skills in {skills_line}? I would value your honest perspective on the skills
+      and habits that matter most day to day, and any suggestions for how I can
+      strengthen my application. A short reply or brief call would be helpful. No
+      pressure if your schedule is full. Thanks for considering it, {candidate_name}.
+
+  follow_up_5_day:
+    id: follow_up_5_day
+    name: Five-Day Follow-Up
+    recipient_role: hiring_manager
+    channel: email
+    subject: "Following up on {role} application"
+    body: >
+      Hi {hiring_manager_name}, I wanted to follow up on my application for the
+      {role} role at {company}, submitted five days ago. {proof_line} I remain keen
+      to contribute to your team's work in {skills_line} and would welcome the
+      chance to discuss where my background fits your priorities. If the process
+      has moved on, I would be grateful for a quick update so I can keep track. I
+      have attached my CV again for convenience and am happy to provide any extra
+      information that helps your review. Thanks again for your time, {candidate_name}.
